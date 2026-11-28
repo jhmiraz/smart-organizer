@@ -66,6 +66,12 @@ class WebTest(unittest.TestCase):
         self.assertEqual(storage.load_config()["keys"], {"openai": "sk-secret"})
         brain.configure({})
 
+    def test_auto_provider_keeps_typed_address(self):
+        _, conn = web.conn_from_form({"provider": "auto", "api_base": "http://192.168.1.20:11434/v1"})
+        self.assertEqual(conn["base"], "http://192.168.1.20:11434/v1")
+        _, conn = web.conn_from_form({"provider": "auto", "api_base": ""})
+        self.assertEqual(conn["base"], "")
+
     def test_connection_needs_key_for_hosted(self):
         status, body = self.req("POST", "/test", "provider=openai&api_base=https://api.openai.com/v1&model=x",
                                 origin=f"http://127.0.0.1:{web.PORT}")

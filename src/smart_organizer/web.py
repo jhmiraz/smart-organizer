@@ -71,8 +71,8 @@ def conn_from_form(form) -> tuple:
     """Connection settings typed in the form; a blank key means the key saved for that provider."""
     provider = form.get("provider") if form.get("provider") in brain.PROVIDERS else "auto"
     base = form.get("api_base", "").strip()
-    if provider == "auto" or not base.startswith(("http://", "https://")):
-        base = ""
+    if not base.startswith(("http://", "https://")):
+        base = ""  # blank = auto-detect (local AI) or the provider's default
     key = form.get("api_key", "").strip() or storage.load_config().get("keys", {}).get(provider, "")
     return provider, {"base": base, "key": key, "model": form.get("model", "").strip()}
 
@@ -314,7 +314,7 @@ function dot(cls, text){ const d = document.createElement('span'); d.className =
 function applyProvider(fill){
   const id = el('provider').value, p = PROVIDERS[id], hosted = !p.local && id !== 'custom';
   if (fill) { el('api_base').value = p.base; el('model').value = p.model; el('result').className = 'result'; el('model-pick').hidden = true; }
-  el('base-row').hidden = id === 'auto';
+  el('api_base').placeholder = id === 'auto' ? 'Blank = find a local AI automatically, or type its address' : 'http://127.0.0.1:8080/v1';
   el('key-row').hidden = !!p.local;
   el('key-link').hidden = !p.key_url; el('key-link').href = p.key_url || '#';
   el('api_key').placeholder = SAVED_KEYS[id] ? 'Saved (hidden). Paste a new key to replace it.' : (hosted ? 'Paste your API key' : 'Only if your server needs one');
