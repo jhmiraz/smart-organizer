@@ -41,11 +41,13 @@ LOCAL_SERVERS = [
 
 _settings = {"base": "", "key": "", "model": ""}
 _resolved = None  # settings with auto-detected address/model filled in
+last_error = ""  # why the last real file failed; listing models can work while every request fails
 _lock = threading.Lock()
 
 
 def configure(cfg: dict):
-    global _settings, _resolved
+    global _settings, _resolved, last_error
+    last_error = ""
     provider = cfg.get("provider") or ("custom" if cfg.get("api_base") else "auto")
     _settings = {
         "base": cfg.get("api_base") or os.environ.get("ORGANIZER_API_BASE", ""),

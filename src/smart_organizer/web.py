@@ -55,6 +55,8 @@ def provider_of(cfg) -> str:
 def ai_status() -> dict:
     cfg = storage.load_config()
     p = brain.PROVIDERS[provider_of(cfg)]
+    if brain.last_error:
+        return {"ok": False, "text": "last file failed: " + brain.last_error}
     try:
         conn = brain.resolve()
         brain.list_models(conn["base"], conn["key"], 3)

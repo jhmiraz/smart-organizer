@@ -125,9 +125,11 @@ def process(path: Path, dry_run=False) -> bool:
             http = isinstance(e, urllib.error.HTTPError)
             if not http:
                 brain.forget()  # server down or swapped: detect again next time
+            brain.last_error = brain.explain(e)
             log.error("AI failed for %s, left untouched: %s (check the AI on the dashboard)",
-                      path.name, brain.explain(e))
+                      path.name, brain.last_error)
             return not http or e.code in (429, 500, 502, 503)
+        brain.last_error = ""
         new_name = result["filename"] + ext_of(path).lower()
         if dry_run:
             log.info("Would move: %s -> %s/%s  (%s)", path.name, result["folder"], new_name, result["summary"])

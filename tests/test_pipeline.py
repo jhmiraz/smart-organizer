@@ -123,6 +123,12 @@ class PipelineTest(unittest.TestCase):
             self.assertTrue(daemon.process(f))  # AI not started yet: try again later
         with mock.patch.object(brain, "ask", side_effect=bad_key):
             self.assertFalse(daemon.process(f))  # wrong key won't fix itself
+        self.assertIn("API key", brain.last_error)  # dashboard shows red even if listing models works
+        from smart_organizer import web
+        self.assertFalse(web.ai_status()["ok"])
+        with mock.patch.object(brain, "ask", return_value={"folder": "Notes", "filename": "Hi", "summary": ""}):
+            daemon.process(f)
+        self.assertEqual(brain.last_error, "")
 
     def test_autostart_unit_survives_spaces(self):
         from smart_organizer import autostart
