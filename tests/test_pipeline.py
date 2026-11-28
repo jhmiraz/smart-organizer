@@ -150,5 +150,20 @@ class ModelListTest(unittest.TestCase):
             self.assertEqual(brain.list_models("http://x/v1", ""), ["my-embed-model"])  # never empty
 
 
+class DetectTest(unittest.TestCase):
+    def test_finds_server_on_nearby_port_and_explains_refusals(self):
+        def fake(url, key, body=None, timeout=180):
+            if url.startswith("http://127.0.0.1:8090/v1/models"):
+                return {"data": [{"id": "qwen"}]}
+            raise brain.urllib.error.URLError(ConnectionRefusedError(111, "Connection refused"))
+
+        with mock.patch.object(brain, "_request", side_effect=fake):
+            conn = brain.resolve({"base": "", "key": "", "model": ""})
+            self.assertEqual((conn["base"], conn["model"]), ("http://127.0.0.1:8090/v1", "qwen"))
+            with self.assertRaises(brain.urllib.error.URLError) as cm:
+                brain.resolve({"base": "http://127.0.0.1:11434/v1", "key": "", "model": ""})
+            self.assertIn("nothing is running", brain.explain(cm.exception))
+
+
 if __name__ == "__main__":
     unittest.main()

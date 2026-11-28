@@ -56,13 +56,13 @@ Then choose **Local AI (auto-detect)** in the dashboard. With llama.cpp: `llama-
 
 Tips:
 - Pick a model that can **see images** (Qwen-VL, Gemma 3, GPT-4.1, Gemini) so screenshots are sorted by what's in them. Text-only models work too; images are then sorted by filename.
-- Running a server on an unusual port? Choose **Other** and enter its address, for example `http://127.0.0.1:9000/v1`.
+- Auto-detect checks the usual ports (Ollama 11434, LM Studio 1234, llama.cpp 8080/8081/8090, vLLM 8000, KoboldCpp 5001, text-generation-webui 5000, Jan 1337). Another port? Choose **Other** and enter its address, for example `http://127.0.0.1:9000/v1`.
 - Running without the dashboard, for example on a server? Set `ORGANIZER_API_BASE`, `ORGANIZER_API_KEY` and `ORGANIZER_MODEL` instead.
 
 ## Start at login
 
 ```bash
-organizer install-autostart     # Linux: systemd user service · Windows: startup list
+organizer install-autostart     # (source install: .venv/bin/organizer install-autostart) Linux: systemd user service · Windows: startup list
 organizer uninstall-autostart
 ```
 If your local AI starts after the organizer (common right after login), new files are retried every minute for up to 30 minutes.

@@ -32,11 +32,16 @@ PROVIDERS = {
                    "key_url": "https://openrouter.ai/keys"},
     "custom":     {"name": "Other (OpenAI-compatible address)", "base": "", "model": ""},
 }
-LOCAL_SERVERS = [
-    "http://127.0.0.1:8080/v1",   # llama.cpp
+LOCAL_SERVERS = [  # tried in order by "Local AI (auto-detect)"
     "http://127.0.0.1:11434/v1",  # Ollama
     "http://127.0.0.1:1234/v1",   # LM Studio
+    "http://127.0.0.1:8080/v1",   # llama.cpp llama-server, LocalAI
+    "http://127.0.0.1:8081/v1",   # llama.cpp (second instance)
+    "http://127.0.0.1:8090/v1",   # llama.cpp on a nearby port
     "http://127.0.0.1:8000/v1",   # vLLM
+    "http://127.0.0.1:5001/v1",   # KoboldCpp
+    "http://127.0.0.1:5000/v1",   # text-generation-webui
+    "http://127.0.0.1:1337/v1",   # Jan
 ]
 
 _settings = {"base": "", "key": "", "model": ""}
@@ -96,7 +101,8 @@ def resolve(conn=None) -> dict:
             except (OSError, ValueError):
                 continue
         else:
-            raise urllib.error.URLError("no local AI found. Start Ollama, LM Studio or llama.cpp, or pick a provider below")
+            raise urllib.error.URLError("no local AI found. Start Ollama, LM Studio or llama.cpp, "
+                                        "or choose 'Other' and enter your server's address")
     if not conn["model"]:
         models = list_models(conn["base"], conn["key"])
         if not models:
@@ -124,7 +130,12 @@ def explain(e: Exception) -> str:
                 429: "rate limit or quota reached, try again later"}.get(e.code, f"HTTP {e.code}")
         msg = msg if len(msg) <= 400 else msg[:400].rsplit(" ", 1)[0] + "…"
         return f"{hint}{': ' + msg if msg else ''}"
-    return str(getattr(e, "reason", e))
+    reason = getattr(e, "reason", e)
+    if isinstance(reason, ConnectionRefusedError) or "Connection refused" in str(reason):
+        return "nothing is running at that address. Start your AI server first (Ollama: `ollama serve`)"
+    if isinstance(reason, TimeoutError) or "timed out" in str(reason):
+        return "the AI took too long to answer (a big model may still be loading, try again)"
+    return str(reason)
 
 
 SCHEMA = {
