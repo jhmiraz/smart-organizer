@@ -101,6 +101,8 @@ Your data lives in `~/.local/share/smart-organizer/` (Windows: `%LOCALAPPDATA%\s
 | Dashboard says **Not connected** | Start your local AI server, or choose a provider and press **Test connection** to see the exact error. |
 | "API key missing or wrong" | Paste the key again for that provider and press **Save**. |
 | "rate limit or quota reached" | Free tiers have limits; the file is retried automatically. |
+| Gemini: "free tier is not available for this project" | Google doesn't offer the free tier to every account or region. Turn on billing at [aistudio.google.com/billing](https://aistudio.google.com/billing), or use Groq's free tier or a local model instead. |
+| A file was skipped while the AI was misconfigured | Move it out of the folder and back in; it's handled as a new file. |
 | Nothing happens when I download | Check that the folder is listed under **Watching**, and that the organizer isn't paused. |
 | A file landed in the wrong place | Press **Undo**; it goes back and stays there. |
 | Logs | Dashboard → **Log**, `organizer.log` in the data folder, or `journalctl --user -u smart-organizer` |

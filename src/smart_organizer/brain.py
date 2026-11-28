@@ -114,7 +114,8 @@ def explain(e: Exception) -> str:
             msg = ""
         hint = {401: "API key missing or wrong", 403: "API key not allowed to use this", 404: "model or address not found",
                 429: "rate limit or quota reached, try again later"}.get(e.code, f"HTTP {e.code}")
-        return f"{hint}{': ' + msg[:200] if msg else ''}"
+        msg = msg if len(msg) <= 400 else msg[:400].rsplit(" ", 1)[0] + "…"
+        return f"{hint}{': ' + msg if msg else ''}"
     return str(getattr(e, "reason", e))
 
 
