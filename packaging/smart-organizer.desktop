@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Smart Organizer
+Comment=AI file organizer for Downloads, Desktop and Screenshots
+Exec=organizer
+Icon=smart-organizer
+Terminal=false
+Categories=Utility;FileTools;

@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.egg-info/
+build/
+dist/
+*.spec
+# planning notes, not part of the app
+Smart_Desktop_Auto_Organizer_Full_Plan.pdf
+*.log
