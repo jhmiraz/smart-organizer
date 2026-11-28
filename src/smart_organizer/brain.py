@@ -65,9 +65,15 @@ def _request(url, key, body=None, timeout=180):
         return json.load(r)
 
 
+# models that can't read a file and answer in text (speech, audio, image/video generation, embeddings)
+_NOT_CHAT = re.compile(r"embed|tts|audio|speech|whisper|transcri|realtime|imagen|image-generation|-image|dall-e|"
+                       r"veo|lyria|moderation|aqa|rerank", re.I)
+
+
 def list_models(base, key, timeout=10) -> list:
     data = _request(base.rstrip("/") + "/models", key, timeout=timeout)
-    return sorted(m["id"] for m in data.get("data", data.get("models", [])) if "id" in m)
+    ids = sorted(m["id"] for m in data.get("data", data.get("models", [])) if "id" in m)
+    return [i for i in ids if not _NOT_CHAT.search(i)] or ids  # never filter a local server down to nothing
 
 
 def resolve(conn=None) -> dict:

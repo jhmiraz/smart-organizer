@@ -283,9 +283,9 @@ details summary{cursor:pointer;font-weight:600}
     <label style="display:flex;gap:8px;align-items:center;margin-top:6px"><input type="checkbox" name="clear_key" style="width:auto"> Remove the saved key for this provider</label></div>
 
   <label for="model">Model</label>
-  <div class="row"><input id="model" name="model" list="model-list" value="$model" placeholder="Blank = the server's first model">
+  <div class="row"><input id="model" name="model" value="$model" placeholder="Blank = the server's first model">
     <button type="button" class="ghost" id="load-models">List models</button></div>
-  <datalist id="model-list"></datalist>
+  <select id="model-pick" hidden style="margin-top:8px"></select>
   <p class="hint">Pick a model that can see images (e.g. Qwen-VL, Gemma 3, GPT-4.1, Gemini) so screenshots are sorted by what's in them.</p>
 
   <label for="folders_in">Watched folders (one per line; blank = Downloads, Desktop, Screenshots)</label>
@@ -311,7 +311,7 @@ function dot(cls, text){ const d = document.createElement('span'); d.className =
 
 function applyProvider(fill){
   const id = el('provider').value, p = PROVIDERS[id], hosted = !p.local && id !== 'custom';
-  if (fill) { el('api_base').value = p.base; el('model').value = p.model; el('result').className = 'result'; }
+  if (fill) { el('api_base').value = p.base; el('model').value = p.model; el('result').className = 'result'; el('model-pick').hidden = true; }
   el('base-row').hidden = id === 'auto';
   el('key-row').hidden = !!p.local;
   el('key-link').hidden = !p.key_url; el('key-link').href = p.key_url || '#';
@@ -334,9 +334,12 @@ el('test').onclick = async () => {
 el('load-models').onclick = async () => {
   const d = await post('/models', new FormData(el('form')));
   if (d.error) return showResult(false, d.error);
-  el('model-list').replaceChildren(...d.models.map(m => { const o = document.createElement('option'); o.value = m; return o; }));
-  toast(d.models.length + ' models found. Click the Model box to choose.');
+  const pick = el('model-pick'), head = document.createElement('option');
+  head.value = ''; head.textContent = 'Choose from ' + d.models.length + ' models…';
+  pick.replaceChildren(head, ...d.models.map(m => { const o = document.createElement('option'); o.value = o.textContent = m; o.selected = m === el('model').value; return o; }));
+  pick.hidden = false;
 };
+el('model-pick').onchange = e => { if (e.target.value) el('model').value = e.target.value; };
 
 let pausedUntil = 0, setupShown = false;
 async function refresh(){

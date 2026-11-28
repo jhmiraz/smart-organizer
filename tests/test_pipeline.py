@@ -131,5 +131,18 @@ class PipelineTest(unittest.TestCase):
         self.assertIn('"100%%"', autostart.unit_text(["100%"]))
 
 
+
+class ModelListTest(unittest.TestCase):
+    def test_only_usable_models_listed(self):
+        ids = ["models/gemini-2.5-flash", "models/gemini-2.5-flash-image", "models/gemini-2.5-flash-preview-tts",
+               "models/gemini-2.5-flash-native-audio-latest", "models/text-embedding-004", "models/imagen-4.0",
+               "gpt-4.1-mini", "whisper-1", "meta-llama/llama-4-scout-17b-16e-instruct"]
+        with mock.patch.object(brain, "_request", return_value={"data": [{"id": i} for i in ids]}):
+            self.assertEqual(brain.list_models("http://x/v1", ""),
+                             ["gpt-4.1-mini", "meta-llama/llama-4-scout-17b-16e-instruct", "models/gemini-2.5-flash"])
+        with mock.patch.object(brain, "_request", return_value={"data": [{"id": "my-embed-model"}]}):
+            self.assertEqual(brain.list_models("http://x/v1", ""), ["my-embed-model"])  # never empty
+
+
 if __name__ == "__main__":
     unittest.main()
